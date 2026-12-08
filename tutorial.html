@@ -85,7 +85,6 @@
     .tutorial-section ol { padding-left: 20px; line-height: 1.8; }
     .highlight-code { background-color: rgba(0,0,0,0.06); padding: 2px 6px; border-radius: 4px; font-family: monospace; }
 
-    /* 個人化 Modal */
     .modal-overlay {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000;
@@ -105,13 +104,6 @@
     .option-btn.active {
       border-color: var(--primary-color); background-color: var(--primary-color); color: white;
     }
-
-    .color-btn[data-theme="blue"] { border-color: #0056b3; }
-    .color-btn[data-theme="orange"] { border-color: #e65100; }
-    .color-btn[data-theme="yellow"] { border-color: #f57f17; }
-    .color-btn[data-theme="green"] { border-color: #2e7d32; }
-    .color-btn[data-theme="black"] { border-color: #333333; }
-    .color-btn[data-theme="purple"] { border-color: #6f42c1; }
   </style>
 </head>
 <body>
@@ -136,7 +128,7 @@
     <div class="config-card">
       <h2>🛠️ 步驟 2：系統連線與設定箱</h2>
       <p style="font-size:0.9em;">完成 Apps Script 部署後，請將你的 Web App URL 與老師代號填入下方並儲存：</p>
-      
+
       <div class="form-group">
         <label for="academicYearInput">🏫 當前學年：</label>
         <input type="text" id="academicYearInput" placeholder="例：2026-2027" oninput="updateSysUrlDisplay()">
@@ -179,7 +171,7 @@
     </div>
   </div>
 
-  <!-- 個人化 Modal (按鈕揀色 + 按鈕揀字體) -->
+  <!-- 個人化 Modal -->
   <div class="modal-overlay" id="themeModal">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
@@ -221,61 +213,28 @@
       const theme = localStorage.getItem('homework_theme') || 'blue';
       const fontSize = localStorage.getItem('homework_font_size') || '15px';
       const root = document.documentElement;
-
       root.style.setProperty('--base-font-size', fontSize);
 
       if (theme === 'orange') {
-        root.style.setProperty('--primary-color', '#e65100');
-        root.style.setProperty('--bg-color', '#fff3e0');
-        root.style.setProperty('--card-bg', '#ffffff');
-        root.style.setProperty('--text-color', '#3e2723');
-        root.style.setProperty('--border-color', '#ffe0b2');
-        root.style.setProperty('--accent-info', '#fff8e1');
+        root.style.setProperty('--primary-color', '#e65100'); root.style.setProperty('--bg-color', '#fff3e0'); root.style.setProperty('--card-bg', '#ffffff'); root.style.setProperty('--text-color', '#3e2723'); root.style.setProperty('--border-color', '#ffe0b2'); root.style.setProperty('--accent-info', '#fff8e1');
       } else if (theme === 'yellow') {
-        root.style.setProperty('--primary-color', '#f57f17');
-        root.style.setProperty('--bg-color', '#fffde7');
-        root.style.setProperty('--card-bg', '#ffffff');
-        root.style.setProperty('--text-color', '#332701');
-        root.style.setProperty('--border-color', '#fff9c4');
-        root.style.setProperty('--accent-info', '#fffde7');
+        root.style.setProperty('--primary-color', '#f57f17'); root.style.setProperty('--bg-color', '#fffde7'); root.style.setProperty('--card-bg', '#ffffff'); root.style.setProperty('--text-color', '#332701'); root.style.setProperty('--border-color', '#fff9c4'); root.style.setProperty('--accent-info', '#fffde7');
       } else if (theme === 'green') {
-        root.style.setProperty('--primary-color', '#2e7d32');
-        root.style.setProperty('--bg-color', '#f1f8e9');
-        root.style.setProperty('--card-bg', '#ffffff');
-        root.style.setProperty('--text-color', '#1b5e20');
-        root.style.setProperty('--border-color', '#c8e6c9');
-        root.style.setProperty('--accent-info', '#e8f5e9');
+        root.style.setProperty('--primary-color', '#2e7d32'); root.style.setProperty('--bg-color', '#f1f8e9'); root.style.setProperty('--card-bg', '#ffffff'); root.style.setProperty('--text-color', '#1b5e20'); root.style.setProperty('--border-color', '#c8e6c9'); root.style.setProperty('--accent-info', '#e8f5e9');
       } else if (theme === 'black') {
-        root.style.setProperty('--primary-color', '#4dabf7');
-        root.style.setProperty('--bg-color', '#121212');
-        root.style.setProperty('--card-bg', '#1e1e1e');
-        root.style.setProperty('--text-color', '#e0e0e0');
-        root.style.setProperty('--border-color', '#444444');
-        root.style.setProperty('--accent-info', '#2a2a2a');
+        root.style.setProperty('--primary-color', '#4dabf7'); root.style.setProperty('--bg-color', '#121212'); root.style.setProperty('--card-bg', '#1e1e1e'); root.style.setProperty('--text-color', '#e0e0e0'); root.style.setProperty('--border-color', '#444444'); root.style.setProperty('--accent-info', '#2a2a2a');
       } else if (theme === 'purple') {
-        root.style.setProperty('--primary-color', '#6f42c1');
-        root.style.setProperty('--bg-color', '#f3e8ff');
-        root.style.setProperty('--card-bg', '#ffffff');
-        root.style.setProperty('--text-color', '#3b0764');
-        root.style.setProperty('--border-color', '#d8b4fe');
-        root.style.setProperty('--accent-info', '#faf5ff');
+        root.style.setProperty('--primary-color', '#6f42c1'); root.style.setProperty('--bg-color', '#f3e8ff'); root.style.setProperty('--card-bg', '#ffffff'); root.style.setProperty('--text-color', '#3b0764'); root.style.setProperty('--border-color', '#d8b4fe'); root.style.setProperty('--accent-info', '#faf5ff');
       } else {
-        root.style.setProperty('--primary-color', '#0056b3');
-        root.style.setProperty('--bg-color', '#f4f7f9');
-        root.style.setProperty('--card-bg', '#ffffff');
-        root.style.setProperty('--text-color', '#333333');
-        root.style.setProperty('--border-color', '#cccccc');
-        root.style.setProperty('--accent-info', '#f0f7ff');
+        root.style.setProperty('--primary-color', '#0056b3'); root.style.setProperty('--bg-color', '#f4f7f9'); root.style.setProperty('--card-bg', '#ffffff'); root.style.setProperty('--text-color', '#333333'); root.style.setProperty('--border-color', '#cccccc'); root.style.setProperty('--accent-info', '#f0f7ff');
       }
     }
 
     function openThemeModal() {
       tempSelectedTheme = localStorage.getItem('homework_theme') || 'blue';
       tempSelectedFont = localStorage.getItem('homework_font_size') || '15px';
-      
       selectThemeBtn(tempSelectedTheme);
       selectFontBtn(tempSelectedFont);
-
       document.getElementById('themeModal').style.display = 'flex';
     }
 
@@ -309,7 +268,6 @@
       document.getElementById('academicYearInput').value = localStorage.getItem('homework_academic_year') || '2026-2027';
       document.getElementById('teacherCodeInput').value = localStorage.getItem('homework_teacher_code') || '';
       document.getElementById('apiUrlInput').value = localStorage.getItem('homework_system_api_url') || '';
-      
       updateSysUrlDisplay();
     };
 
