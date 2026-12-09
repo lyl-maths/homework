@@ -298,28 +298,7 @@
     .st-btn.active-fix { background: #0d6efd; color: #fff; border-color: #0d6efd; }
     .st-btn.active-redo { background: #6f42c1; color: #fff; border-color: #6f42c1; }
     .st-btn.active-delay { background: #d97706; color: #fff; border-color: #d97706; }
-    .st-btn.active-miss { background: #dc3545; color: #fff; border-color: #dc3545; }
-    .st-btn.active-abs { background: #6c757d; color: #fff; border-color: #6c757d; }
-
-    .extra-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.86em;
-    }
-
-    .pending-box {
-      background: #fff8e1;
-      color: #333333;
-      border: 1px dashed #f59e0b;
-      padding: 8px;
-      border-radius: 8px;
-      font-size: 0.84em;
-    }
-
-    /* 列表展示：盡量單行橫排 */
+    /* 列表展示：盡量單行橫排並垂直欄位對齊 */
     .student-grid.list-view {
       display: flex;
       flex-direction: column;
@@ -330,39 +309,60 @@
       flex-direction: row;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       padding: 8px 12px;
-      gap: 10px;
+      gap: 12px;
     }
 
     .student-grid.list-view .student-top {
-      min-width: 140px;
+      flex: 0 0 185px;
+      min-width: 185px;
+      max-width: 185px;
       justify-content: flex-start;
       gap: 6px;
     }
 
+    .student-grid.list-view .student-top > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .student-grid.list-view .status-row {
+      flex: 0 0 auto;
       flex-wrap: nowrap;
       gap: 5px;
     }
 
     .student-grid.list-view .extra-row {
+      flex: 0 0 195px;
+      min-width: 195px;
       flex-wrap: nowrap;
+      justify-content: flex-start;
       gap: 10px;
       white-space: nowrap;
     }
 
     .student-grid.list-view .pending-box {
-      display: inline-flex;
+      flex: 1 1 auto;
+      min-width: 240px;
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       padding: 4px 8px;
-      margin: 0;
+      margin: 0 0 0 auto;
       font-size: 0.82em;
+    }
+
+    .student-grid.list-view .pending-box > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .student-grid.list-view .pending-box select {
+      flex: 0 0 auto;
       padding: 2px 6px;
       font-size: 0.95em;
     }
