@@ -132,13 +132,41 @@
       background: var(--accent-info);
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 18px;
+      padding: 16px 18px;
       margin-bottom: 22px;
     }
 
-    .form-box h3 {
-      margin: 0 0 14px 0;
+    .form-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .form-box-header h3 {
+      margin: 0;
       font-size: 1.2em;
+    }
+
+    .collapse-toggle-btn {
+      background: var(--card-bg);
+      color: var(--primary-color);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.85em;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .form-box-body {
+      margin-top: 14px;
+    }
+
+    .form-box.collapsed .form-box-body {
+      display: none;
     }
 
     .form-grid {
@@ -263,6 +291,7 @@
       font-size: 0.84em;
       font-weight: bold;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .st-btn.active-ok { background: #198754; color: #fff; border-color: #198754; }
@@ -288,11 +317,11 @@
       font-size: 0.84em;
     }
 
-    /* 列表展示 */
+    /* 列表展示：盡量單行橫排 */
     .student-grid.list-view {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .student-grid.list-view .student-card {
@@ -300,22 +329,40 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: 8px 12px;
       gap: 10px;
     }
 
     .student-grid.list-view .student-top {
-      min-width: 150px;
+      min-width: 140px;
       justify-content: flex-start;
+      gap: 6px;
+    }
+
+    .student-grid.list-view .status-row {
+      flex-wrap: nowrap;
+      gap: 5px;
     }
 
     .student-grid.list-view .extra-row {
-      gap: 12px;
+      flex-wrap: nowrap;
+      gap: 10px;
+      white-space: nowrap;
     }
 
     .student-grid.list-view .pending-box {
-      width: 100%;
-      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      margin: 0;
+      font-size: 0.82em;
+      white-space: nowrap;
+    }
+
+    .student-grid.list-view .pending-box select {
+      padding: 2px 6px;
+      font-size: 0.95em;
     }
 
     .save-bar {
@@ -419,33 +466,38 @@
       </div>
     </div>
 
-    <div class="form-box">
-      <h3>📝 今日新功課記錄</h3>
-      <div class="form-grid">
-        <div class="field">
-          <label for="issueDate">派發日期：</label>
-          <input type="date" id="issueDate">
-        </div>
-        <div class="field">
-          <label for="checkDate">批改日期：</label>
-          <input type="date" id="checkDate">
-        </div>
-        <div class="field">
-          <label for="pagesInput">頁數/題數：</label>
-          <input type="text" id="pagesInput" placeholder="例：P.12-13">
-        </div>
-        <div class="field">
-          <label for="questionsInput">功課細項：</label>
-          <input type="text" id="questionsInput" placeholder="例：第1-5題、字詞抄寫">
-        </div>
+    <div class="form-box" id="homeworkFormBox">
+      <div class="form-box-header" onclick="toggleHomeworkForm()">
+        <h3>📝 今日新功課記錄</h3>
+        <button type="button" class="collapse-toggle-btn" id="formCollapseBtn">▲ 收合</button>
       </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div class="field" style="flex:1;">
-          <label>功課種類 (點擊選取)：</label>
-          <div class="type-chips" id="typeChips"></div>
+      <div class="form-box-body" id="homeworkFormBody">
+        <div class="form-grid">
+          <div class="field">
+            <label for="issueDate">派發日期：</label>
+            <input type="date" id="issueDate">
+          </div>
+          <div class="field">
+            <label for="checkDate">批改日期：</label>
+            <input type="date" id="checkDate">
+          </div>
+          <div class="field">
+            <label for="pagesInput">頁數/題數：</label>
+            <input type="text" id="pagesInput" placeholder="例：P.12-13">
+          </div>
+          <div class="field">
+            <label for="questionsInput">功課細項：</label>
+            <input type="text" id="questionsInput" placeholder="例：第1-5題、字詞抄寫">
+          </div>
         </div>
-        <button class="btn btn-followup" onclick="loadPendingCorrections()">🔍 載入上次跟進紀錄</button>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div class="field" style="flex:1;">
+            <label>功課種類 (點擊選取)：</label>
+            <div class="type-chips" id="typeChips"></div>
+          </div>
+          <button class="btn btn-followup" onclick="loadPendingCorrections()">🔍 載入上次跟進紀錄</button>
+        </div>
       </div>
     </div>
 
@@ -515,6 +567,7 @@
     let studentStates = {};
     let correctionUpdates = {};
     let displayMode = 'grid';
+    let isFormCollapsed = false;
 
     function applySavedTheme() {
       const theme = localStorage.getItem('homework_theme') || 'blue';
@@ -535,6 +588,19 @@
       } else {
         root.style.setProperty('--primary-color', '#0056b3'); root.style.setProperty('--bg-color', '#f4f7f9'); root.style.setProperty('--card-bg', '#ffffff'); root.style.setProperty('--text-color', '#333333'); root.style.setProperty('--border-color', '#cccccc'); root.style.setProperty('--accent-info', '#f0f7ff');
       }
+    }
+
+    function setFormCollapsed(collapsed) {
+      isFormCollapsed = !!collapsed;
+      localStorage.setItem('homework_form_collapsed', isFormCollapsed ? '1' : '0');
+      const box = document.getElementById('homeworkFormBox');
+      const btn = document.getElementById('formCollapseBtn');
+      box.classList.toggle('collapsed', isFormCollapsed);
+      btn.innerText = isFormCollapsed ? '▼ 展開' : '▲ 收合';
+    }
+
+    function toggleHomeworkForm() {
+      setFormCollapsed(!isFormCollapsed);
     }
 
     function setDisplayMode(mode) {
@@ -617,6 +683,7 @@
     window.onload = function() {
       applySavedTheme();
       setDisplayMode(localStorage.getItem('homework_display_mode') || 'grid');
+      setFormCollapsed(localStorage.getItem('homework_form_collapsed') === '1');
       applyUrlQueryParams();
       refreshMetaDisplay();
 
@@ -782,15 +849,12 @@
           const curCorrVal = correctionUpdates[pending.rowIndex] || '';
           pendingHtml = `
             <div class="pending-box">
-              <div>跟進：<strong>${pending.type}</strong> (${pending.details || '-'}) — <em>${pending.status}</em></div>
-              <div style="margin-top:6px; display:flex; align-items:center; gap:6px;">
-                <span>批改結果：</span>
-                <select onchange="setCorrection(${pending.rowIndex}, this.value)">
-                  <option value="" ${curCorrVal === '' ? 'selected' : ''}>維持原狀</option>
-                  <option value="已改正" ${curCorrVal === '已改正' ? 'selected' : ''}>已改正</option>
-                  <option value="欠改正" ${curCorrVal === '欠改正' ? 'selected' : ''}>欠改正</option>
-                </select>
-              </div>
+              <span>跟進：<strong>${pending.type}</strong> (${pending.details || '-'}) — <em>${pending.status}</em></span>
+              <select onchange="setCorrection(${pending.rowIndex}, this.value)">
+                <option value="" ${curCorrVal === '' ? 'selected' : ''}>維持原狀</option>
+                <option value="已改正" ${curCorrVal === '已改正' ? 'selected' : ''}>已改正</option>
+                <option value="欠改正" ${curCorrVal === '欠改正' ? 'selected' : ''}>欠改正</option>
+              </select>
             </div>
           `;
         }
