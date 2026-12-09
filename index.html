@@ -80,6 +80,30 @@
     .btn-reset { background-color: #d11e36; }
     .btn-followup { background-color: #ce630b; }
 
+    .view-toggle-group {
+      display: inline-flex;
+      border: 1.5px solid var(--primary-color);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--card-bg);
+    }
+
+    .view-toggle-btn {
+      border: none;
+      padding: 7px 12px;
+      font-size: 0.88em;
+      font-weight: bold;
+      cursor: pointer;
+      background: transparent;
+      color: var(--primary-color);
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .view-toggle-btn.active {
+      background: var(--primary-color);
+      color: #ffffff;
+    }
+
     .meta-banner {
       background: var(--accent-info);
       border: 1px solid var(--border-color);
@@ -181,6 +205,14 @@
       font-size: 1.15em;
     }
 
+    .students-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* 方格展示（預設） */
     .student-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -213,6 +245,7 @@
       background: #fff3cd;
       color: #856404;
       border: 1px solid #ffeeba;
+      white-space: nowrap;
     }
 
     .status-row {
@@ -244,6 +277,45 @@
       align-items: center;
       gap: 8px;
       font-size: 0.86em;
+    }
+
+    .pending-box {
+      background: #fff8e1;
+      color: #333333;
+      border: 1px dashed #f59e0b;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.84em;
+    }
+
+    /* 列表展示 */
+    .student-grid.list-view {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .student-grid.list-view .student-card {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      gap: 10px;
+    }
+
+    .student-grid.list-view .student-top {
+      min-width: 150px;
+      justify-content: flex-start;
+    }
+
+    .student-grid.list-view .extra-row {
+      gap: 12px;
+    }
+
+    .student-grid.list-view .pending-box {
+      width: 100%;
+      margin-top: 2px;
     }
 
     .save-bar {
@@ -383,7 +455,11 @@
         ｜ 班別：<span id="infoClass">-</span>
         ｜ 功課：<span id="infoType">-</span>)
       </h3>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <div class="students-actions">
+        <div class="view-toggle-group" role="group" aria-label="展示方式">
+          <button type="button" class="view-toggle-btn active" id="btnGridView" onclick="setDisplayMode('grid')">⏹️ 方格</button>
+          <button type="button" class="view-toggle-btn" id="btnListView" onclick="setDisplayMode('list')">☰ 列表</button>
+        </div>
         <button class="btn" onclick="loadPendingCorrections()">🔄 重新整理</button>
         <button class="btn btn-sheet" onclick="setAllStatus('已交')">全部設為 ✅ 全對</button>
       </div>
@@ -438,6 +514,7 @@
     let pendingMap = {};
     let studentStates = {};
     let correctionUpdates = {};
+    let displayMode = 'grid';
 
     function applySavedTheme() {
       const theme = localStorage.getItem('homework_theme') || 'blue';
@@ -458,6 +535,17 @@
       } else {
         root.style.setProperty('--primary-color', '#0056b3'); root.style.setProperty('--bg-color', '#f4f7f9'); root.style.setProperty('--card-bg', '#ffffff'); root.style.setProperty('--text-color', '#333333'); root.style.setProperty('--border-color', '#cccccc'); root.style.setProperty('--accent-info', '#f0f7ff');
       }
+    }
+
+    function setDisplayMode(mode) {
+      displayMode = (mode === 'list') ? 'list' : 'grid';
+      localStorage.setItem('homework_display_mode', displayMode);
+
+      const grid = document.getElementById('studentGrid');
+      grid.classList.toggle('list-view', displayMode === 'list');
+
+      document.getElementById('btnGridView').classList.toggle('active', displayMode === 'grid');
+      document.getElementById('btnListView').classList.toggle('active', displayMode === 'list');
     }
 
     function openThemeModal() {
@@ -528,6 +616,7 @@
 
     window.onload = function() {
       applySavedTheme();
+      setDisplayMode(localStorage.getItem('homework_display_mode') || 'grid');
       applyUrlQueryParams();
       refreshMetaDisplay();
 
@@ -692,7 +781,7 @@
         if (pending) {
           const curCorrVal = correctionUpdates[pending.rowIndex] || '';
           pendingHtml = `
-            <div style="background:#fff8e1; border:1px dashed #f59e0b; padding:8px; border-radius:8px; font-size:0.84em;">
+            <div class="pending-box">
               <div>跟進：<strong>${pending.type}</strong> (${pending.details || '-'}) — <em>${pending.status}</em></div>
               <div style="margin-top:6px; display:flex; align-items:center; gap:6px;">
                 <span>批改結果：</span>
