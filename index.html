@@ -571,6 +571,11 @@
     let displayMode = 'grid';
     let isFormCollapsed = false;
 
+    // 取得學生預設狀態（預設不設為全對，保持未選狀態）
+    function getDefaultStudentState() {
+      return { status: '', hasDateIssue: false };
+    }
+
     function applySavedTheme() {
       const theme = localStorage.getItem('homework_theme') || 'blue';
       const fontSize = localStorage.getItem('homework_font_size') || '15px';
@@ -838,7 +843,7 @@
 
       students.forEach(st => {
         if (!studentStates[st.id]) {
-          studentStates[st.id] = { status: '已交', hasDateIssue: false };
+          studentStates[st.id] = getDefaultStudentState();
         }
         const curState = studentStates[st.id];
         const pending = pendingMap[st.id];
@@ -861,13 +866,17 @@
           `;
         }
 
+        const displayStatusText = curState.status
+          ? `${curState.status}${curState.hasDateIssue ? ' + 欠日期' : ''}`
+          : (curState.hasDateIssue ? '欠日期' : '未設定');
+
         card.innerHTML = `
           <div class="student-top">
             <span>(${st.id}) ${st.name}</span>
             ${pending ? '<span class="pending-tag">待跟進</span>' : ''}
           </div>
           <div class="status-row">
-            <button type="button" class="st-btn ${curState.status === '已交' ? 'active-ok' : ''}" onclick="setStudentStatus('${st.id}', '已交')">✅ 已交</button>
+            <button type="button" class="st-btn ${curState.status === '全對' ? 'active-ok' : ''}" onclick="setStudentStatus('${st.id}', '全對')">✅ 全對</button>
             <button type="button" class="st-btn ${curState.status === '要改正' ? 'active-fix' : ''}" onclick="setStudentStatus('${st.id}', '要改正')">✏️ 要改正</button>
             <button type="button" class="st-btn ${curState.status === '重改' ? 'active-redo' : ''}" onclick="setStudentStatus('${st.id}', '重改')">🔁 重改</button>
             <button type="button" class="st-btn ${curState.status === '延期' ? 'active-delay' : ''}" onclick="setStudentStatus('${st.id}', '延期')">⏳ 延期</button>
@@ -879,7 +888,7 @@
               <input type="checkbox" ${curState.hasDateIssue ? 'checked' : ''} onchange="toggleDateIssue('${st.id}', this.checked)">
               📅 欠日期
             </label>
-            <span style="color:#666;">目前：<strong>${curState.status}${curState.hasDateIssue ? ' + 欠日期' : ''}</strong></span>
+            <span style="color:#666;">目前：<strong>${displayStatusText}</strong></span>
           </div>
           ${pendingHtml}
         `;
@@ -888,13 +897,14 @@
     }
 
     function setStudentStatus(id, status) {
-      if (!studentStates[id]) studentStates[id] = { status: '已交', hasDateIssue: false };
-      studentStates[id].status = status;
+      if (!studentStates[id]) studentStates[id] = getDefaultStudentState();
+      // 再次點擊同一狀態可取消選取，方便老師修正
+      studentStates[id].status = (studentStates[id].status === status) ? '' : status;
       renderStudents();
     }
 
     function toggleDateIssue(id, checked) {
-      if (!studentStates[id]) studentStates[id] = { status: '已交', hasDateIssue: false };
+      if (!studentStates[id]) studentStates[id] = getDefaultStudentState();
       studentStates[id].hasDateIssue = checked;
       renderStudents();
     }
@@ -940,20 +950,28 @@
       }
 
       const students = (rosterData[subject] && rosterData[subject][classGroup]) ? rosterData[subject][classGroup] : [];
-      const payloadStudents = students.map(st => {
-        const state = studentStates[st.id] || { status: '已交', hasDateIssue: false };
-        return {
-          id: st.id,
-          name: st.name,
-          status: state.status,
-          hasDateIssue: state.hasDateIssue
-        };
-      });
+      const payloadStudents = students
+        .map(st => {
+          const state = studentStates[st.id] || getDefaultStudentState();
+          return {
+            id: st.id,
+            name: st.name,
+            status: state.status,
+            hasDateIssue: state.hasDateIssue
+          };
+        })
+        // 只提交有設定狀態或有勾選欠日期的學生，避免未選學生被當成預設全對存入
+        .filter(st => Boolean(st.status) || st.hasDateIssue);
 
       const corrections = Object.keys(correctionUpdates).map(rowIdx => ({
         rowIndex: Number(rowIdx),
         newStatus: correctionUpdates[rowIdx]
       }));
+
+      if (payloadStudents.length === 0 && corrections.length === 0) {
+        alert('請先至少設定一位學生的狀態或跟進批改結果！');
+        return;
+      }
 
       const payload = {
         academicYear: localStorage.getItem('homework_academic_year') || '2026-2027',
