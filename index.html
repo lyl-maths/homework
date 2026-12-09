@@ -296,6 +296,8 @@
 
     .st-btn.active-ok { background: #198754; color: #fff; border-color: #198754; }
     .st-btn.active-fix { background: #0d6efd; color: #fff; border-color: #0d6efd; }
+    .st-btn.active-redo { background: #6f42c1; color: #fff; border-color: #6f42c1; }
+    .st-btn.active-delay { background: #d97706; color: #fff; border-color: #d97706; }
     .st-btn.active-miss { background: #dc3545; color: #fff; border-color: #dc3545; }
     .st-btn.active-abs { background: #6c757d; color: #fff; border-color: #6c757d; }
 
@@ -867,6 +869,8 @@
           <div class="status-row">
             <button type="button" class="st-btn ${curState.status === '已交' ? 'active-ok' : ''}" onclick="setStudentStatus('${st.id}', '已交')">✅ 已交</button>
             <button type="button" class="st-btn ${curState.status === '要改正' ? 'active-fix' : ''}" onclick="setStudentStatus('${st.id}', '要改正')">✏️ 要改正</button>
+            <button type="button" class="st-btn ${curState.status === '重改' ? 'active-redo' : ''}" onclick="setStudentStatus('${st.id}', '重改')">🔁 重改</button>
+            <button type="button" class="st-btn ${curState.status === '延期' ? 'active-delay' : ''}" onclick="setStudentStatus('${st.id}', '延期')">⏳ 延期</button>
             <button type="button" class="st-btn ${curState.status === '欠交' ? 'active-miss' : ''}" onclick="setStudentStatus('${st.id}', '欠交')">❌ 欠交</button>
             <button type="button" class="st-btn ${curState.status === '缺席' ? 'active-abs' : ''}" onclick="setStudentStatus('${st.id}', '缺席')">🚫 缺席</button>
           </div>
